@@ -21,7 +21,7 @@ ActiveRecord::Schema.define(version: 2019_05_12_175952) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "user_id"
-    t.string "topics"
+    t.string "topics", default: [], array: true
     t.string "pid"
     t.string "country"
     t.string "institutions"
@@ -52,8 +52,8 @@ ActiveRecord::Schema.define(version: 2019_05_12_175952) do
   create_table "users", force: :cascade do |t|
     t.string "user_firstname"
     t.string "user_surname"
-    t.string "user_email"
-    t.string "user_password"
+    t.string "user_email", null: false
+    t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

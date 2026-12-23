@@ -18,10 +18,11 @@ default: &default
   adapter: postgresql
   encoding: unicode
   database: dmpethics-back
-  username: dmp_ethics
-  password: dmp
+  username: <%= ENV.fetch("DB_USERNAME", "dmp_ethics") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "dmp") %>
   timeout: 5000
-  host: localhost
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
   # For details on connection pooling, see Rails configuration guide
   # http://guides.rubyonrails.org/configuring.html#database-pooling
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
