@@ -10,37 +10,43 @@ Dmpethics is a web application that helps researchers going through the ethics a
 # Installing / Getting started
 Dmpethics is divided into a front-end and back-end application. 
 
+## Run the full stack with Docker (recommended on macOS)
+
+The backend requires Ruby 2.5.1 and Bundler 1.16.6, which do not work with
+current Homebrew Ruby versions. Docker runs the legacy backend stack together
+with the Node 22 frontend. Requires Docker Desktop.
+
+From the repository root:
+
+<pre>
+docker compose up --build
+</pre>
+
+* Frontend: `http://localhost:4000`
+* Backend API: `http://localhost:3000`
+* PostgreSQL (if connecting from the host): `localhost:5433`
+
+The backend's development database is created and migrated automatically on
+startup, and both frontend and backend run in development mode with source
+bind-mounted for live reload. On Apple Silicon the Ruby 2.5.1 container runs as
+`linux/amd64` under emulation.
+
+Useful commands (run from the repository root):
+
+<pre>
+docker compose run --rm web bundle exec rails console
+docker compose run --rm web bundle exec rails db:migrate
+docker compose up --build web db   # backend only
+docker compose down                # stop (keeps the database volume)
+docker compose down -v             # stop and delete the database volume
+</pre>
+
 ## dmp-back
 A Ruby on Rails API application that controls and manages data for the frontend. Handles all requests to the MediaWiki action API.
 
 ### Requirements
 * Ruby 2.5.1
 * Ruby on Rails 5.2.2.
-
-### Installation with Docker (recommended on macOS)
-
-The app requires Ruby 2.5.1 and Bundler 1.16.6, which do not work with current
-Homebrew Ruby versions. Docker runs the legacy stack for you.
-
-<pre>
-cd dmpethics-back
-docker compose up --build
-</pre>
-
-The API is then available at `http://localhost:3000`. The development database
-is created and migrated automatically on startup. PostgreSQL is exposed on port
-5433 if you need to connect from the host.
-
-Useful commands:
-
-<pre>
-docker compose run --rm web bundle exec rails console
-docker compose run --rm web bundle exec rails db:migrate
-docker compose down        # stop (keeps the database volume)
-docker compose down -v     # stop and delete the database volume
-</pre>
-
-On Apple Silicon the Ruby container runs as `linux/amd64` under emulation.
 
 ### Installation without Docker
 
@@ -70,7 +76,7 @@ A Vue.js application that provides an interface. Uses axios for GET/POST/PUT/DEL
 * Node.js 22
 * Yarn
 
-### Installation
+### Installation without Docker
 <pre>
 cd dmpethics-front
 yarn install
