@@ -21,11 +21,12 @@ A Ruby on Rails API application that controls and manages data for the frontend.
 
 <pre>
 cd dmpethics-back
-gem install
-rake db:migrate
+bundle install
+rails db:create
+rails db:migrate
 </pre>
 
-This installs all needed Ruby gems and performs a database migration to get your database up to date.
+This installs all needed Ruby gems and creates and migrates the database.
 
 ### Run
 <pre>
@@ -38,6 +39,7 @@ A Vue.js application that provides an interface. Uses axios for GET/POST/PUT/DEL
 
 ### Requirements
 * Vue2
+* Node.js 22
 * Yarn
 
 ### Installation
