@@ -1,0 +1,6 @@
+.git
+.bundle
+.idea
+log/*
+tmp/*
+storage/*

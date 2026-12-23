@@ -17,7 +17,35 @@ A Ruby on Rails API application that controls and manages data for the frontend.
 * Ruby 2.5.1
 * Ruby on Rails 5.2.2.
 
-### Installation
+### Installation with Docker (recommended on macOS)
+
+The app requires Ruby 2.5.1 and Bundler 1.16.6, which do not work with current
+Homebrew Ruby versions. Docker runs the legacy stack for you.
+
+<pre>
+cd dmpethics-back
+docker compose up --build
+</pre>
+
+The API is then available at `http://localhost:3000`. The development database
+is created and migrated automatically on startup. PostgreSQL is exposed on port
+5433 if you need to connect from the host.
+
+Useful commands:
+
+<pre>
+docker compose run --rm web bundle exec rails console
+docker compose run --rm web bundle exec rails db:migrate
+docker compose down        # stop (keeps the database volume)
+docker compose down -v     # stop and delete the database volume
+</pre>
+
+On Apple Silicon the Ruby container runs as `linux/amd64` under emulation.
+
+### Installation without Docker
+
+Ruby 2.5.1 and Bundler 1.16.6 are required (e.g. via `ruby-build`/`mise` with
+OpenSSL 1.1).
 
 <pre>
 cd dmpethics-back
