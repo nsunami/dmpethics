@@ -1,0 +1,38 @@
+<includeonly>{| class="wikitable"
+! Study title
+| {{{StudyTitle|}}}
+|-
+! PID
+| {{{PID|}}}
+|-
+! Authors
+| {{{Authors|}}}
+|-
+! Institution
+| {{{ExecutedAtInstitution|}}}
+|-
+! Country
+| {{{Country|}}}
+|-
+! Keywords
+| {{{Keywords|}}}
+|-
+! Ethics factors
+| {{{EthicsFactors|}}}
+|-
+! Status
+| {{{Status|}}}
+|-
+! Description
+| {{{Description|}}}
+|}{{#set:
+ |StudyTitle={{{StudyTitle|}}}
+ |PID={{{PID|}}}
+ |Authors={{{Authors|}}}
+ |ExecutedAtInstitution={{{ExecutedAtInstitution|}}}
+ |Country={{{Country|}}}
+ |Keywords={{{Keywords|}}}
+ |EthicsFactors={{{EthicsFactors|}}}
+ |Status={{{Status|}}}
+ |Description={{{Description|}}}
+}}</includeonly>

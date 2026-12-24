@@ -3,7 +3,7 @@
 
   <div class="container">
     <div class="wikilink">
-      <a :href="'http://localhost/smw/index.php/'+encodeURI(answerData.id)">View your study's wiki page</a>
+      <a :href="wikiPageUrl(answerData.id)">View your study's wiki page</a>
     </div>   
     <div>
       <h3>Edit/Create your wiki page</h3>
@@ -66,6 +66,7 @@
 
 <script>
 import axios from "axios";
+import { smwPageUrl } from "../smw";
 
 export default {
   props: {
@@ -78,13 +79,12 @@ export default {
       studydesc: this.answerData.description,
       institution: this.answerData.institutions,
       country: this.answerData.country,
-      topics: this.answerData.topics,
+      topics: Array.isArray(this.answerData.topics) ? this.answerData.topics.join(', ') : (this.answerData.topics || ''),
       applicationpid: this.answerData.pid,
       author: this.answerData.authors,
       ethics: this.getEthicsFactors(),
       status: this.answerData.status,
       existingdata: "",
-      nospaces: "",
       files:[],
       submitted: false,
       error: false,
@@ -92,6 +92,9 @@ export default {
     }
   },
   methods: {
+    wikiPageUrl(title){
+      return smwPageUrl(title);
+    },
     handleFileUpload: function(event){
        this.files.push(event);
     },
@@ -112,6 +115,13 @@ export default {
       }
       return ethicsFactors;
     },
+    parseTopics() {
+      if (!this.topics) return [];
+      return this.topics
+        .split(',')
+        .map(topic => topic.trim())
+        .filter(topic => topic.length > 0);
+    },
     getAnswers() {
       var params = {
         'title': this.studytitle
@@ -124,11 +134,8 @@ export default {
     },
     saveAnswer() {
       this.loading = true;
-      this.submitted =false;
-
-      if(this.topics !== null){
-        this.nospaces = this.topics.replace(/\s*,\s*/g, ",");
-      }
+      this.submitted = false;
+      this.error = false;
 
       var params = {
         'id': this.id,
@@ -138,7 +145,7 @@ export default {
         'description': this.studydesc,
         'authors': this.author,
         'pid': this.applicationpid,
-        'topics': this.nospaces,
+        'topics': this.parseTopics(),
         'ethics': this.ethics.toString(),
         'status': this.status
       };
@@ -146,23 +153,25 @@ export default {
       axios
       .post('http://localhost:3000/smwapi', params)
       .then(response => {
-        if(response.status === 200){
-          this.submitted = true;
-          this.loading = false;
-          return axios.put('http://localhost:3000/answers/' + this.id + '/', {answer: params})
+        if(response.status !== 200){
+          throw new Error('Semantic MediaWiki request failed');
         }
-        else{
-          this.error = true;
-        }
+        return axios.put('http://localhost:3000/answers/' + this.id + '/', {answer: params});
+      })
+      .then(() => {
+        this.submitted = true;
+        this.loading = false;
+      })
+      .catch(() => {
+        this.error = true;
+        this.submitted = false;
+        this.loading = false;
       })
     },
     saveAnswerLocally() {
-      this.submitted =false;
+      this.submitted = false;
       this.loading = true;
-
-      if(this.topics !== null){
-        this.nospaces = this.topics.replace(/\s*,\s*/g, ",");
-      }
+      this.error = false;
 
       var params = {
         'id': this.id,
@@ -172,7 +181,7 @@ export default {
         'description': this.studydesc,
         'authors': this.author,
         'pid': this.applicationpid,
-        'topics': this.nospaces,
+        'topics': this.parseTopics(),
         'ethics': this.ethics.toString(),
         'status': this.status
       };
@@ -185,8 +194,13 @@ export default {
           this.loading = false;
         }
         else{
-          this.error = true;
+          throw new Error('Local save failed');
         }
+      })
+      .catch(() => {
+        this.error = true;
+        this.submitted = false;
+        this.loading = false;
       })
     },
     deleteStudy() {

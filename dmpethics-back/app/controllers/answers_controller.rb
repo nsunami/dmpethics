@@ -10,18 +10,18 @@ class AnswersController < ApplicationController
   # GET /answers/1
   def show
     recommendations = Array.new
-    if Answer.find(params['id']).topics != nil
+    topics = Array(Answer.find(params['id']).topics)
+    if topics.present?
       # Recommendation system: find all studies that share at least $ratiolimit topics
       studies = Answer.where.not(id: params['id'])
-      topicarray = Answer.find(params['id']).topics.split(",")
+      topicarray = parse_topics(topics)
       studies.each do |study|
-        if study.topics.present?
-          studyarray = study.topics.split(",")
-          intersection = topicarray & studyarray
-          ratio = intersection.size.to_f / studyarray.size
-          if ratio > 0.4
-              recommendations.push(study.id)
-          end
+        studyarray = parse_topics(Array(study.topics))
+        next if studyarray.empty?
+        intersection = topicarray & studyarray
+        ratio = intersection.size.to_f / studyarray.size
+        if ratio > 0.4
+            recommendations.push(study.id)
         end
       end
     end
@@ -68,8 +68,14 @@ class AnswersController < ApplicationController
     end
 
     # Only allow a trusted parameter "white list" through.
+    def parse_topics(topics)
+      topics.flat_map { |topic| topic.to_s.split(',') }
+            .map(&:strip)
+            .reject(&:empty?)
+    end
+
     def answer_params
-      params.require(:answer).permit(:id, :study, :title, :data, :topics, :pid, :country, :institutions, :authors, :ethics, :description, :status)
+      params.require(:answer).permit(:id, :study, :title, :data, :pid, :country, :institutions, :authors, :ethics, :description, :status, :topics => [])
     end
 end
 

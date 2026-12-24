@@ -39,7 +39,14 @@ export default {
     }),
     mounted () {
             axios.get('http://localhost:3000/users/')
-            .then(response => (this.firstname = response.data[0].user_firstname, this.surname = response.data[0].user_surname, this.email = response.data[0].user_email))
+            .then(response => {
+              const user = response.data && response.data[0];
+              if (user) {
+                this.firstname = user.user_firstname;
+                this.surname = user.user_surname;
+                this.email = user.user_email;
+              }
+            })
     },
     methods: {
         saveUser(){

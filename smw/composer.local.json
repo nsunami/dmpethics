@@ -1,0 +1,5 @@
+{
+  "require": {
+    "mediawiki/semantic-media-wiki": "7.5.1"
+  }
+}

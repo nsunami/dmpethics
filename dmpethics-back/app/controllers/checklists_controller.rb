@@ -46,6 +46,24 @@ class ChecklistsController < ApplicationController
 
     # Only allow a trusted parameter "white list" through.
     def checklist_params
-      params.require(:checklist).permit(:study_id, :list)
+      checklist = params.require(:checklist)
+      attributes = { study_id: checklist[:study_id] }
+      if checklist.key?(:list)
+        attributes[:list] = normalize_json(checklist[:list])
+      end
+      attributes
+    end
+
+    def normalize_json(value)
+      case value
+      when ActionController::Parameters
+        value.to_unsafe_h.transform_values { |v| normalize_json(v) }
+      when Hash
+        value.transform_values { |v| normalize_json(v) }
+      when Array
+        value.map { |v| normalize_json(v) }
+      else
+        value
+      end
     end
 end

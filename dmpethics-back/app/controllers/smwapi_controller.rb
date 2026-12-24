@@ -1,5 +1,6 @@
 class SmwapiController < ApplicationController
   include SmwapiHelper
+  rescue_from StandardError, with: :render_smw_error
 
   # POST
   def create
@@ -7,7 +8,7 @@ class SmwapiController < ApplicationController
     render json: {
         status: 200,
         message: "Success",
-    }.to_json
+    }
   end
 
   # GET
@@ -17,8 +18,7 @@ class SmwapiController < ApplicationController
         status: 200,
         message: "Success",
         existingdata: res
-    }.to_json
-
+    }
   end
 
   # DELETE /1/
@@ -27,7 +27,17 @@ class SmwapiController < ApplicationController
     render json: {
       status: 200,
       message: "Success"
-      }.to_json
+      }
+  end
+
+  private
+
+  def render_smw_error(exception)
+    Rails.logger.error("Semantic MediaWiki error: #{exception.class}: #{exception.message}")
+    render json: {
+      status: 502,
+      message: "Semantic MediaWiki request failed"
+    }, status: :bad_gateway
   end
 
 end
