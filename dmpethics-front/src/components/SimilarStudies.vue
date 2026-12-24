@@ -7,7 +7,7 @@
       <div v-if="recommendations !== null && recommendations[0]">
         <div v-for="rec in recommendations" :key="rec">
           <div class="wikilink">
-            <a :href="'http://localhost/smw/index.php/'+encodeURI(rec)">{{getStudy(rec)}} {{current}}</a>
+            <a :href="wikiPageUrl(rec)">{{getStudy(rec)}} {{current}}</a>
           </div>   
         </div>
       </div>
@@ -20,6 +20,7 @@
 
 <script>
 import axios from 'axios';
+import { smwPageUrl } from '../smw';
 export default {
   name: "similarstudies",
   props: {
@@ -42,6 +43,9 @@ export default {
       })
   },
   methods: {
+    wikiPageUrl(title){
+      return smwPageUrl(title);
+    },
     getStudy(studyid){
       axios
       .get('http://localhost:3000/answers/'+studyid+'/', {id: studyid})

@@ -20,7 +20,7 @@ export default {
     }),
   methods: {
     saveStudy(){
-      axios.post('http://localhost:3000/study_details', {answer: {study: this.studytitle, study_id: this.studytitle, study_description: this.studydesc}})
+      axios.post('http://localhost:3000/study_details', {study_detail: {study_id: this.studytitle, study_description: this.studydesc, institution: this.institution}})
         .then(function () {
         router.replace('/answers');
            })

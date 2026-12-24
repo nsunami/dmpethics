@@ -30,7 +30,7 @@ export default {
     data(){ 
         return {
         studytitle: this.answerData.study,
-        questions: Object,
+        questions: JSON.parse(this.answerData.data),
         submitted: false,
         error: false,
         loading: false
@@ -38,9 +38,6 @@ export default {
     },
     components: {
         Tree
-    },
-    mounted() {
-        this.questions = JSON.parse(this.answerData.data);
     },
     methods: {
         saveAnswer(){
