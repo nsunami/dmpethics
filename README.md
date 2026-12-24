@@ -41,6 +41,43 @@ docker compose down                # stop (keeps the database volume)
 docker compose down -v             # stop and delete the database volume
 </pre>
 
+### Semantic MediaWiki (optional profile)
+
+The "Save and submit to Wiki" flow uses MediaWiki with Semantic MediaWiki.
+The wiki services are behind the `smw` Compose profile:
+
+<pre>
+docker compose --profile smw up --build
+</pre>
+
+* Wiki: `http://localhost:8080/smw/`
+* Wiki API: `http://localhost:8080/smw/api.php`
+* Backend reaches the API at `http://smw/smw/api.php`
+
+On first start the SMW container installs MediaWiki, enables Semantic
+MediaWiki, runs database updates, creates the configured users, and seeds a
+`Template:Study` page. Data persists in the `smw_db_data` and `smw_images`
+volumes. To reset the wiki:
+
+<pre>
+docker compose --profile smw down
+docker volume rm dmpethics_smw_db_data dmpethics_smw_images
+docker compose --profile smw up --build
+</pre>
+
+Local defaults (override via environment variables):
+
+* Wiki admin: `Verena` / `dmpethics-local-smw-admin-password`
+* Bot login: `Verena@editbot` / `dmpethicslocaldevbotpassword2026`
+* Public wiki URL: `http://localhost:8080/smw`
+* Bot password format: MediaWiki bot passwords must be at least 32 chars using
+  only `a`–`w` and digits (set via `SMW_BOT_PASSWORD`).
+
+Other SMW environment variables: `SMW_PUBLIC_URL`, `SMW_API_URL`,
+`SMW_ADMIN_USER`, `SMW_ADMIN_PASSWORD`, `SMW_BOT_USERNAME`, `SMW_BOT_GRANTS`,
+`SMW_DB_NAME`, `SMW_DB_USER`, `SMW_DB_PASSWORD`.
+Only Semantic MediaWiki is installed; Page Forms/Special:FormEdit are not.
+
 ## dmp-back
 A Ruby on Rails API application that controls and manages data for the frontend. Handles all requests to the MediaWiki action API.
 

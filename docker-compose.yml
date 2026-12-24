@@ -26,6 +26,11 @@ services:
       DB_PORT: "5432"
       DB_USERNAME: dmp_ethics
       DB_PASSWORD: dmp
+      SMW_API_URL: ${SMW_API_URL:-http://smw/smw/api.php}
+      SMW_BOT_USERNAME: ${SMW_BOT_USERNAME:-Verena@editbot}
+      SMW_BOT_PASSWORD: ${SMW_BOT_PASSWORD:-dmpethicslocaldevbotpassword2026}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,::1},db,smw,smw-db
+      no_proxy: ${NO_PROXY:-localhost,127.0.0.1,::1},db,smw,smw-db
     ports:
       - "3000:3000"
     volumes:
@@ -39,6 +44,7 @@ services:
     command: ["yarn", "serve", "--host", "0.0.0.0"]
     environment:
       CHOKIDAR_USEPOLLING: "true"
+      VUE_APP_SMW_URL: ${SMW_PUBLIC_URL:-http://localhost:8080/smw}
     ports:
       - "4000:4000"
     volumes:
@@ -46,5 +52,46 @@ services:
       # Keep container-installed dependencies when the source is bind-mounted.
       - /app/node_modules
 
+  smw-db:
+    image: mariadb:10.11
+    profiles: ["smw"]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${SMW_DB_ROOT_PASSWORD:-smw_root}
+      MARIADB_DATABASE: ${SMW_DB_NAME:-smw}
+      MARIADB_USER: ${SMW_DB_USER:-smw}
+      MARIADB_PASSWORD: ${SMW_DB_PASSWORD:-smw}
+    volumes:
+      - smw_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  smw:
+    build: ./smw
+    profiles: ["smw"]
+    environment:
+      SMW_SERVER: ${SMW_PUBLIC_URL:-http://localhost:8080}
+      SMW_DB_HOST: smw-db
+      SMW_DB_PORT: "3306"
+      SMW_DB_NAME: ${SMW_DB_NAME:-smw}
+      SMW_DB_USER: ${SMW_DB_USER:-smw}
+      SMW_DB_PASSWORD: ${SMW_DB_PASSWORD:-smw}
+      SMW_ADMIN_USER: ${SMW_ADMIN_USER:-Verena}
+      SMW_ADMIN_PASSWORD: ${SMW_ADMIN_PASSWORD:-dmpethics-local-smw-admin-password}
+      SMW_BOT_USERNAME: ${SMW_BOT_USERNAME:-Verena@editbot}
+      SMW_BOT_PASSWORD: ${SMW_BOT_PASSWORD:-dmpethicslocaldevbotpassword2026}
+      SMW_BOT_GRANTS: ${SMW_BOT_GRANTS:-basic,editpage,createeditmovepage,delete}
+    ports:
+      - "8080:80"
+    volumes:
+      - smw_images:/var/www/html/images
+    depends_on:
+      smw-db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  smw_db_data:
+  smw_images:
